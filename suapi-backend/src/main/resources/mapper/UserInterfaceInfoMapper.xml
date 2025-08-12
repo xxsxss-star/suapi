@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.suapi.project.mapper.UserInterfaceInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.suapi.suapicommon.model.entity.UserInterfaceInfo">
+            <id property="id" column="id" jdbcType="BIGINT"/>
+            <result property="userId" column="userId" jdbcType="BIGINT"/>
+            <result property="interfaceInfoId" column="interfaceInfoId" jdbcType="BIGINT"/>
+            <result property="totalNum" column="totalNum" jdbcType="INTEGER"/>
+            <result property="leftNum" column="leftNum" jdbcType="INTEGER"/>
+            <result property="status" column="status" jdbcType="INTEGER"/>
+            <result property="createTime" column="createTime" jdbcType="TIMESTAMP"/>
+            <result property="updateTime" column="updateTime" jdbcType="TIMESTAMP"/>
+            <result property="isDelete" column="isDelete" jdbcType="TINYINT"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,userId,interfaceInfoId,
+        totalNum,leftNum,status,
+        createTime,updateTime,isDelete
+    </sql>
+
+        <select id="selectUserInterfaceInfoVOListByPage"
+            resultType="com.suapi.project.model.vo.UserInterfaceInfoVO">
+        select uinter.id,u.userName, u.userAccount,inter.name,uinter.totalNum,uinter.leftNum,uinter.status,uinter.createTime,uinter.updateTime
+            from user_interface_info as uinter, interface_info as inter, user AS u
+        <where>
+            u.id = uinter.userId and inter.id = uinter.interfaceInfoId and uinter.isDelete = 0 and inter.is_deleted = 0 and u.isDelete = 0
+            <if test="userInterfaceInfoVOQueryRequest.userName != null and userInterfaceInfoVOQueryRequest.userName != ''">
+                and u.userName like concat('%',#{userInterfaceInfoVOQueryRequest.userName},'%')
+            </if>
+            <if test="userInterfaceInfoVOQueryRequest.userAccount != null and userInterfaceInfoVOQueryRequest.userAccount != ''">
+                and u.userAccount like concat('%',#{userInterfaceInfoVOQueryRequest.userAccount},'%')
+            </if>
+            <if test="userInterfaceInfoVOQueryRequest.name != null and userInterfaceInfoVOQueryRequest.name != ''">
+                and inter.name like concat('%',#{userInterfaceInfoVOQueryRequest.name},'%')
+            </if>
+            <if test="userInterfaceInfoVOQueryRequest.totalNum != null">
+                and uinter.totalNum = #{userInterfaceInfoVOQueryRequest.totalNum}
+            </if>
+            <if test="userInterfaceInfoVOQueryRequest.leftNum != null">
+                and uinter.leftNum = #{userInterfaceInfoVOQueryRequest.leftNum}
+            </if>
+            <if test="userInterfaceInfoVOQueryRequest.status != null">
+                and uinter.status = #{userInterfaceInfoVOQueryRequest.status}
+            </if>
+        </where>
+    </select>
+
+</mapper>
